@@ -42,21 +42,14 @@ class LoginViewModel extends Notifier<LoginState> {
     state = state.copyWith(isLoading: true, errorMessage: null);
 
     try {
-      final user = await ref.read(authServiceProvider).signIn(
+      await ref.read(authServiceProvider).signIn(
             email.trim(),
             password.trim(),
           );
 
-      if (user != null) {
-        state = state.copyWith(isLoading: false, isSuccess: true);
-      } else {
-        state = state.copyWith(
-          isLoading: false,
-          errorMessage:
-              'Login failed. Ensure a test user exists in Firebase Auth.',
-        );
-      }
+      state = state.copyWith(isLoading: false, isSuccess: true);
     } catch (e) {
+      // Firebase throws FirebaseAuthException which toStrings to a readable format
       state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }

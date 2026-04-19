@@ -11,6 +11,7 @@ class MessageState {
   final String selectedChannel;
   final String? generatedMessage;
   final bool isGenerating;
+  final bool isSending;
   final String? errorMessage;
   final bool isSaved;
 
@@ -19,6 +20,7 @@ class MessageState {
     this.selectedChannel = 'SMS',
     this.generatedMessage,
     this.isGenerating = false,
+    this.isSending = false,
     this.errorMessage,
     this.isSaved = false,
   });
@@ -28,6 +30,7 @@ class MessageState {
     String? selectedChannel,
     String? generatedMessage,
     bool? isGenerating,
+    bool? isSending,
     String? errorMessage,
     bool? isSaved,
   }) {
@@ -36,6 +39,7 @@ class MessageState {
       selectedChannel: selectedChannel ?? this.selectedChannel,
       generatedMessage: generatedMessage ?? this.generatedMessage,
       isGenerating: isGenerating ?? this.isGenerating,
+      isSending: isSending ?? this.isSending,
       errorMessage: errorMessage,
       isSaved: isSaved ?? this.isSaved,
     );
@@ -79,20 +83,34 @@ class MessageViewModel extends Notifier<MessageState> {
   Future<void> logFollowUp(Account account) async {
     if (state.generatedMessage == null) return;
 
-    final followUp = FollowUp(
-      id: const Uuid().v4(),
-      accountId: account.id,
-      message: state.generatedMessage!,
-      channel: state.selectedChannel,
-      sentAt: DateTime.now(),
-      outcome: 'pending',
-    );
+    state = state.copyWith(isSending: true, errorMessage: null);
 
     try {
+      if (state.selectedChannel == 'WhatsApp') {
+        if (account.phone.isEmpty) {
+          throw Exception('Client phone number is missing.');
+        }
+        await ref.read(whatsappServiceProvider).sendTextMessage(
+          toPhone: account.phone,
+          messageBody: state.generatedMessage!,
+        );
+      }
+
+      final followUp = FollowUp(
+        id: const Uuid().v4(),
+        userId: account.userId,
+        accountId: account.id,
+        message: state.generatedMessage!,
+        channel: state.selectedChannel,
+        sentAt: DateTime.now(),
+        outcome: state.selectedChannel == 'WhatsApp' ? 'sent' : 'pending',
+      );
+
       await ref.read(firestoreServiceProvider).addFollowUp(followUp, account);
-      state = state.copyWith(isSaved: true);
+      state = state.copyWith(isSaved: true, isSending: false);
     } catch (e) {
-      state = state.copyWith(errorMessage: 'Error saving follow-up: $e');
+      state = state.copyWith(
+          errorMessage: 'Failed to send/log follow-up: $e', isSending: false);
     }
   }
 }

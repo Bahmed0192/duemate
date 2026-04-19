@@ -142,11 +142,18 @@ class _MessageScreenState extends ConsumerState<MessageScreen> {
 
               // ── Action Buttons ───────────────────────────────────────────────
               PrimaryButton(
-                icon: Icons.copy_all_rounded,
-                label: 'Copy & Log Follow-up',
-                isLoading: state.isGenerating,
+                icon: state.selectedChannel == 'WhatsApp'
+                    ? Icons.send_rounded
+                    : Icons.copy_all_rounded,
+                label: state.selectedChannel == 'WhatsApp'
+                    ? 'Send via WhatsApp'
+                    : 'Copy & Log Follow-up',
+                backgroundColor: state.selectedChannel == 'WhatsApp'
+                    ? AppTheme.success
+                    : null,
+                isLoading: state.isGenerating || state.isSending,
                 onPressed:
-                    (state.isGenerating || state.generatedMessage == null)
+                    (state.isGenerating || state.isSending || state.generatedMessage == null)
                         ? null
                         : () => _copyAndLog(state, notifier),
               ),

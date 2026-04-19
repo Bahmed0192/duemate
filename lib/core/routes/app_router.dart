@@ -10,6 +10,9 @@ import '../../features/messages/message_screen.dart';
 import '../providers/providers.dart';
 import '../models/account.dart';
 
+import '../../features/accounts/add_account_screen.dart';
+import '../../features/auth/register_screen.dart';
+
 // ── Custom Transitions ────────────────────────────────────────────────────────
 
 /// Slide from right (forward navigation)
@@ -30,6 +33,23 @@ CustomTransitionPage<void> _slideRight(BuildContext ctx, GoRouterState state, Wi
           position: secondaryAnimation.drive(reverseTween),
           child: child,
         ),
+      );
+    },
+  );
+}
+
+/// Slide from bottom (modal feel)
+CustomTransitionPage<void> _slideBottom(BuildContext ctx, GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 250),
+    transitionsBuilder: (context, animation, _, child) {
+      final tween = Tween(begin: const Offset(0.0, 1.0), end: Offset.zero)
+          .chain(CurveTween(curve: Curves.easeOutCubic));
+      return SlideTransition(
+        position: animation.drive(tween),
+        child: child,
       );
     },
   );
@@ -60,9 +80,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final isAuthenticated = authState.value != null;
       final isLoggingIn = state.uri.toString() == '/login';
+      final isRegistering = state.uri.toString() == '/register';
 
-      if (!isAuthenticated && !isLoggingIn) return '/login';
-      if (isAuthenticated && isLoggingIn) return '/';
+      if (!isAuthenticated && !isLoggingIn && !isRegistering) return '/login';
+      if (isAuthenticated && (isLoggingIn || isRegistering)) return '/';
       return null;
     },
     routes: [
@@ -71,9 +92,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (ctx, state) => _fade(ctx, state, const LoginScreen()),
       ),
       GoRoute(
+        path: '/register',
+        pageBuilder: (ctx, state) => _slideRight(ctx, state, const RegisterScreen()),
+      ),
+      GoRoute(
         path: '/',
         pageBuilder: (ctx, state) => _fade(ctx, state, const DashboardScreen()),
         routes: [
+          GoRoute(
+            path: 'add_account',
+            pageBuilder: (ctx, state) =>
+                _slideBottom(ctx, state, const AddAccountScreen()),
+          ),
           GoRoute(
             path: 'accounts',
             pageBuilder: (ctx, state) =>

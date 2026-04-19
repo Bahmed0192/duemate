@@ -14,7 +14,20 @@ class AuthService {
       return credential.user;
     } catch (e) {
       print('Sign in error: $e');
-      return null;
+      rethrow;
+    }
+  }
+
+  Future<User?> signUp(String email, String password) async {
+    try {
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      return credential.user;
+    } catch (e) {
+      print('Sign up error: $e');
+      rethrow;
     }
   }
 

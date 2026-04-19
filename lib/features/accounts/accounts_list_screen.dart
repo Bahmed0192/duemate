@@ -56,6 +56,11 @@ class AccountsListScreen extends ConsumerWidget {
           onPressed: () => context.go('/'),
         ),
       ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => context.push('/add_account'),
+        backgroundColor: AppTheme.primary,
+        child: const Icon(Icons.add_rounded, color: Colors.white),
+      ),
       body: Column(
         children: [
           // ── Search + Filter bar ────────────────────────────────────────────

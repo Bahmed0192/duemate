@@ -258,13 +258,16 @@ class DashboardScreen extends ConsumerWidget {
             subtitle: 'Load sample accounts into Firebase',
             color: AppTheme.success,
             onTap: () async {
-              await ref.read(firestoreServiceProvider).seedData();
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('✅ Test data seeded successfully!'),
-                  ),
-                );
+              final user = ref.read(authStateProvider).value;
+              if (user != null) {
+                await ref.read(firestoreServiceProvider).seedData(user.uid);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('✅ Test data seeded successfully!'),
+                    ),
+                  );
+                }
               }
             },
           ),

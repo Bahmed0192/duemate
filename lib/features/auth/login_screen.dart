@@ -244,11 +244,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
                                 const SizedBox(height: 28),
 
-                                // Sign in button
                                 PrimaryButton(
                                   label: 'Sign In',
                                   isLoading: loginState.isLoading,
                                   onPressed: _login,
+                                ),
+
+                                const SizedBox(height: 20),
+
+                                // Go to Register row
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      "Don't have an account?",
+                                      style: Theme.of(context).textTheme.bodyMedium,
+                                    ),
+                                    TextButton(
+                                      onPressed: () => context.push('/register'),
+                                      child: const Text('Create one'),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

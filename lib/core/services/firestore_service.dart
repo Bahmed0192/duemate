@@ -5,10 +5,13 @@ import '../models/followup.dart';
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  // Stream of all accounts
-  Stream<List<Account>> get accountsStream {
-    return _db.collection('accounts').snapshots().map((snapshot) {
-      return snapshot.docs.map((doc) => Account.fromMap(doc.data(), doc.id)).toList();
+  // Stream of users accounts
+  Stream<List<Account>> accountsStream(String uid) {
+    return _db.collection('accounts')
+      .where('userId', isEqualTo: uid)
+      .snapshots()
+      .map((snapshot) {
+        return snapshot.docs.map((doc) => Account.fromMap(doc.data(), doc.id)).toList();
     });
   }
 
@@ -19,6 +22,11 @@ class FirestoreService {
       return Account.fromMap(doc.data()!, doc.id);
     }
     return null;
+  }
+
+  // Add new account
+  Future<void> addAccount(Account account) async {
+    await _db.collection('accounts').doc(account.id).set(account.toMap());
   }
 
   // Add follow-up manually
@@ -46,7 +54,7 @@ class FirestoreService {
   }
 
   // Seeding
-  Future<void> seedData() async {
+  Future<void> seedData(String uid) async {
     final seedAccounts = [
       {'name': 'Bilal Imports', 'amountDue': 200000.0, 'daysOverdue': 90},
       {'name': 'Malik & Sons', 'amountDue': 120000.0, 'daysOverdue': 62},
@@ -68,6 +76,7 @@ class FirestoreService {
       final dueDate = DateTime.now().subtract(Duration(days: daysOverdue));
       
       final data = {
+        'userId': uid,
         'name': acc['name'],
         'amountDue': acc['amountDue'],
         'dueDate': dueDate.toIso8601String(),

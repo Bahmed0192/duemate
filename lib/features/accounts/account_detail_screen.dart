@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../core/models/account.dart';
+import '../../core/models/followup.dart';
+import '../../core/providers/providers.dart';
 import '../../core/utils/date_suggester.dart';
 import '../../core/theme/app_theme.dart';
 
@@ -250,7 +252,7 @@ class AccountDetailScreen extends ConsumerWidget {
 
                 const SizedBox(height: 20),
 
-                // ── AI Follow-up Date ────────────────────────────────────────────
+                              // ── AI Follow-up Date ────────────────────────────────────────────
                 AppCard(
                   gradient: LinearGradient(
                     colors: [
@@ -299,6 +301,11 @@ class AccountDetailScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+
+                const SizedBox(height: 24),
+
+                // ── Follow-up History ────────────────────────────────────────
+                _FollowUpHistory(accountId: accountId),
               ]),
             ),
           ),
@@ -363,6 +370,143 @@ class _ContactRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+// ── Follow-up History ─────────────────────────────────────────────────────────
+
+class _FollowUpHistory extends ConsumerWidget {
+  final String accountId;
+  const _FollowUpHistory({required this.accountId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final followUpsAsync = ref.watch(accountFollowUpsProvider(accountId));
+    final tt = Theme.of(context).textTheme;
+
+    return followUpsAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => const SizedBox.shrink(),
+      data: (followUps) {
+        if (followUps.isEmpty) {
+          return Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppTheme.surface,
+              borderRadius: AppTheme.radiusLg,
+              border: Border.all(color: AppTheme.divider),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.history_rounded, color: AppTheme.textMuted, size: 28),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('No follow-ups yet', style: tt.titleMedium),
+                      Text('Messages logged here will appear in real time.',
+                          style: tt.bodySmall),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Follow-up History (${followUps.length})', style: tt.headlineMedium),
+            const SizedBox(height: 12),
+            ...followUps.map((fu) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _FollowUpTile(followUp: fu),
+            )),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _FollowUpTile extends StatelessWidget {
+  final FollowUp followUp;
+  const _FollowUpTile({required this.followUp});
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final dateFmt = DateFormat('MMM dd, yyyy · hh:mm a');
+
+    final bool isWhatsApp = followUp.channel == 'WhatsApp';
+    final Color channelColor = isWhatsApp ? AppTheme.success : AppTheme.primary;
+    final IconData channelIcon =
+        isWhatsApp ? Icons.chat_bubble_outline_rounded : Icons.copy_all_rounded;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: AppTheme.radiusLg,
+        boxShadow: AppTheme.cardShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              // Channel badge
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: channelColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(100),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(channelIcon, size: 12, color: channelColor),
+                    const SizedBox(width: 5),
+                    Text(
+                      followUp.channel,
+                      style: TextStyle(
+                        color: channelColor,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              Text(
+                dateFmt.format(followUp.sentAt),
+                style: tt.bodySmall,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            followUp.message,
+            style: tt.bodyMedium,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (followUp.outcome != 'pending') ...[
+            const SizedBox(height: 8),
+            Text(
+              'Status: ${followUp.outcome}',
+              style: tt.bodySmall?.copyWith(
+                color: followUp.outcome == 'sent' ? AppTheme.success : AppTheme.warning,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

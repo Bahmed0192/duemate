@@ -1,5 +1,6 @@
 class FollowUp {
   final String id;
+  final String userId;
   final String accountId;
   final String message;
   final String channel;
@@ -8,6 +9,7 @@ class FollowUp {
 
   FollowUp({
     required this.id,
+    required this.userId,
     required this.accountId,
     required this.message,
     required this.channel,
@@ -18,6 +20,7 @@ class FollowUp {
   factory FollowUp.fromMap(Map<String, dynamic> map, String id) {
     return FollowUp(
       id: id,
+      userId: map['userId'] ?? '',
       accountId: map['accountId'] ?? '',
       message: map['message'] ?? '',
       channel: map['channel'] ?? 'Copy',
@@ -28,6 +31,7 @@ class FollowUp {
 
   Map<String, dynamic> toMap() {
     return {
+      'userId': userId,
       'accountId': accountId,
       'message': message,
       'channel': channel,

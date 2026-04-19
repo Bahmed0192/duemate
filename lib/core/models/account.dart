@@ -1,6 +1,7 @@
 
 class Account {
   final String id;
+  final String userId;
   final String name;
   final double amountDue;
   final DateTime dueDate;
@@ -12,6 +13,7 @@ class Account {
 
   Account({
     required this.id,
+    required this.userId,
     required this.name,
     required this.amountDue,
     required this.dueDate,
@@ -25,6 +27,7 @@ class Account {
   factory Account.fromMap(Map<String, dynamic> map, String id) {
     return Account(
       id: id,
+      userId: map['userId'] ?? '',
       name: map['name'] ?? '',
       amountDue: (map['amountDue'] ?? 0).toDouble(),
       dueDate: DateTime.parse(map['dueDate']),
@@ -40,6 +43,7 @@ class Account {
 
   Map<String, dynamic> toMap() {
     return {
+      'userId': userId,
       'name': name,
       'amountDue': amountDue,
       'dueDate': dueDate.toIso8601String(),

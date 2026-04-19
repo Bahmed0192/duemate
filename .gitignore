@@ -43,3 +43,19 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# ── Secrets & Credentials (NEVER commit these) ────────────────────────────────
+# Environment variables — contains Gemini API key and WhatsApp token
+.env
+
+# Firebase — contains project API keys
+google-services.json
+GoogleService-Info.plist
+lib/firebase_options.dart
+
+# Throwaway debug/test scripts
+test_whatsapp_api.dart
+
+# Local Android keystore
+*.jks
+*.keystore
